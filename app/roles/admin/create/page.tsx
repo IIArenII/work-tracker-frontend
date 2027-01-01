@@ -1,7 +1,12 @@
 import { getUserFromCookie } from "@/helperFunctions/getUserFromCookie";
+import DemoMode from "@/clientComponents/demo/DemoMode";
 import UserForm from "@/clientComponents/admin/UserForm";
 
 export default async function Page() {
-  await getUserFromCookie(["admin"]);
-  return <UserForm mode="create" />;
+  const user = await getUserFromCookie(["admin"]);
+  return (
+    <DemoMode isDemo={user.isDemo}>
+      <UserForm mode="create" />
+    </DemoMode>
+  );
 }

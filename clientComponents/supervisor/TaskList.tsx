@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isDemoRefusal, useDemoMode } from "@/clientComponents/demo/DemoMode";
 
 type Task = {
   taskId: number;
@@ -28,6 +29,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function TaskList() {
+  const { isDemo, showDemoNotice } = useDemoMode();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -72,11 +74,13 @@ export default function TaskList() {
   });
 
   const handleDelete = async (taskId: number) => {
+    if (isDemo) return showDemoNotice();
     if (!confirm("Are you sure you want to delete this task?")) return;
     try {
       const res = await fetch(`/api/tasks/${taskId}`, {
         method: "DELETE"
       });
+      if (await isDemoRefusal(res)) return showDemoNotice();
       if (!res.ok) throw new Error("Failed to delete task");
       setTasks((prev) => prev.filter((t) => t.taskId !== taskId));
     } catch (err) {
@@ -87,6 +91,7 @@ export default function TaskList() {
 
   const handleSaveEdit = async () => {
     if (!editingTask) return;
+    if (isDemo) return showDemoNotice();
     setSaving(true);
     try {
       const res = await fetch(`/api/tasks/${editingTask.taskId}`, {
@@ -101,6 +106,7 @@ export default function TaskList() {
           dueDate: editingTask.dueDate,
         }),
       });
+      if (await isDemoRefusal(res)) return showDemoNotice();
       if (!res.ok) throw new Error("Failed to update task");
       await fetchTasks();
       setEditingTask(null);
@@ -246,7 +252,7 @@ export default function TaskList() {
                 {/* Actions */}
                 <div className="w-full flex lg:col-span-2 items-center justify-between lg:justify-end gap-3 pt-5 lg:pt-0 border-t lg:border-none border-slate-50 px-5 lg:px-0">
                   <button
-                    onClick={() => setEditingTask(task)}
+                    onClick={() => (isDemo ? showDemoNotice() : setEditingTask(task))}
                     className="flex-1 lg:flex-none py-3 lg:py-0 bg-slate-50 lg:bg-transparent rounded-xl lg:rounded-none text-[11px] font-black text-slate-400 hover:text-indigo-600 transition-all uppercase tracking-widest"
                   >
                     Edit

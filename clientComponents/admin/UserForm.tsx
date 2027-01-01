@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { isDemoRefusal, useDemoMode } from "@/clientComponents/demo/DemoMode";
 
 type UserFormProps = {
   mode: "create" | "edit";
@@ -15,6 +16,7 @@ type UserFormProps = {
 
 export default function UserForm({ mode, initialData }: UserFormProps) {
   const router = useRouter();
+  const { isDemo, showDemoNotice } = useDemoMode();
 
   const [formData, setFormData] = useState({
     userId: initialData?.userId ? Number(initialData.userId) : 0,
@@ -29,6 +31,7 @@ export default function UserForm({ mode, initialData }: UserFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDemo) return showDemoNotice();
     setIsLoading(true);
     setMessage({ type: "", text: "" });
 
@@ -67,6 +70,7 @@ export default function UserForm({ mode, initialData }: UserFormProps) {
         body: JSON.stringify(payload),
       });
 
+      if (await isDemoRefusal(response)) return showDemoNotice();
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Operation failed");
 

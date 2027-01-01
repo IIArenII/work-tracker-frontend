@@ -1,12 +1,15 @@
 "use client";
 import { useState } from "react";
+import { isDemoRefusal, useDemoMode } from "@/clientComponents/demo/DemoMode";
 
 type Props = { userId: number };
 
 export default function DeleteButton({ userId }: Props) {
+  const { isDemo, showDemoNotice } = useDemoMode();
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
+    if (isDemo) return showDemoNotice();
     if (!confirm("Are you sure you want to delete this user?")) return;
     setLoading(true);
 
@@ -16,6 +19,7 @@ export default function DeleteButton({ userId }: Props) {
         credentials: "include",
       });
 
+      if (await isDemoRefusal(res)) return showDemoNotice();
       if (!res.ok) throw new Error("Delete failed");
 
       // Refresh page after deletion

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isDemoRefusal, useDemoMode } from "@/clientComponents/demo/DemoMode";
 
 type Task = {
   taskId: number;
@@ -26,6 +27,7 @@ const statusLabels = {
 };
 
 export default function WorkerTaskList() {
+  const { isDemo, showDemoNotice } = useDemoMode();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -53,6 +55,7 @@ export default function WorkerTaskList() {
   }, []);
 
   const handleUpdateStatus = async (taskId: number, newStatus: Task["status"]) => {
+    if (isDemo) return showDemoNotice();
     setUpdating(taskId);
     try {
       const res = await fetch(`/api/tasks/${taskId}/status`, {
@@ -63,6 +66,7 @@ export default function WorkerTaskList() {
         body: JSON.stringify({ status: newStatus }),
       });
 
+      if (await isDemoRefusal(res)) return showDemoNotice();
       if (!res.ok) throw new Error("Failed to update status");
       
       setTasks(prev => prev.map(t => t.taskId === taskId ? { ...t, status: newStatus } : t));

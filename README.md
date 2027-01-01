@@ -1,3 +1,7 @@
+# Work Tracker front end
+
+Fork of the team project at [efeAky/work-tracker-frontend](https://github.com/efeAky/work-tracker-frontend), with security fixes. It is not deployed on purpose.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
@@ -19,6 +23,16 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Configuration
+
+The browser only calls this app; `/api/*` is forwarded to the back end, which keeps the session in an HttpOnly cookie. Set the back-end address before `next build`:
+
+```bash
+API_URL=https://your-back-end.example.com   # default: http://localhost:5000
+```
+
+`NEXT_PUBLIC_API_URL`, the former name, still works as a fallback. Never put secrets in a `NEXT_PUBLIC_` variable: those are sent to the browser.
 
 ## Learn More
 

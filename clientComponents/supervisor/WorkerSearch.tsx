@@ -25,14 +25,12 @@ export default function WorkerSearch({ onSelect }: WorkerSearchProps) {
 
       setLoading(true);
       try {
-        const token = localStorage.getItem("token");
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/users/search?q=${query}&role=worker`,
+          `/api/users/search?q=${encodeURIComponent(query)}&role=worker`,
           {
             method: "GET",
             headers: {
-              Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
           }

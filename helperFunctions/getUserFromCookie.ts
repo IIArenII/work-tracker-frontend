@@ -1,50 +1,57 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { API_URL } from "./apiUrl";
 
-export async function getUserFromCookie(allowedRoles?: string[]) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token");
+export type UserRole = "admin" | "supervisor" | "worker";
 
-  // If no token, redirect to login
-  if (!token) {
-    redirect("/auth/login");
-  }
+export type SessionUser = {
+  userId: number;
+  fullname: string;
+  userRole: UserRole;
+};
 
+const dashboards: Record<UserRole, string> = {
+  admin: "/roles/admin",
+  supervisor: "/roles/supervisor",
+  worker: "/roles/worker",
+};
+
+async function verifyToken(token: string): Promise<SessionUser | null> {
   try {
-    // Verify token with backend
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify`,
-      {
-        headers: {
-          Cookie: `token=${token.value}`,
-        },
-        cache: "no-store", // Don't cache auth checks
-      }
-    );
+    const response = await fetch(`${API_URL}/api/auth/verify`, {
+      headers: { Cookie: `token=${encodeURIComponent(token)}` },
+      cache: "no-store", // Don't cache auth checks
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return null;
 
-    if (!response.ok) {
-      redirect("/auth/login");
-    }
+    const { user } = await response.json();
+    if (!user || !Object.hasOwn(dashboards, user.userRole)) return null;
 
-    const data = await response.json();
-    const user = data.user; // Returns { userId, email, userRole, companyId, fullname }
-
-    // Check if user has required role
-    if (allowedRoles && !allowedRoles.includes(user.userRole)) {
-      // Redirect based on their actual role
-      if (user.userRole === "admin") {
-        redirect("/admin/dashboard");
-      } else if (user.userRole === "supervisor") {
-        redirect("/supervisor/dashboard");
-      } else if (user.userRole === "worker") {
-        redirect("/worker/dashboard");
-      } else {
-        redirect("/auth/login"); // Fallback
-      }
-    }
-
-    return user;
+    return {
+      userId: user.userId,
+      fullname: user.fullname,
+      userRole: user.userRole,
+    };
   } catch (error) {
-    redirect("/auth/login");
+    console.error("Session check failed:", error);
+    return null;
   }
+}
+
+/**
+ * Returns the signed-in user, checked by the back end. Redirects to the login
+ * page without a valid session, and to the user's own dashboard when their role
+ * is not allowed. redirect() throws, so keep it outside try/catch.
+ */
+export async function getUserFromCookie(
+  allowedRoles: UserRole[]
+): Promise<SessionUser> {
+  const token = (await cookies()).get("token")?.value;
+  const user = token ? await verifyToken(token) : null;
+
+  if (!user) redirect("/auth/login");
+  if (!allowedRoles.includes(user.userRole)) redirect(dashboards[user.userRole]);
+
+  return user;
 }

@@ -11,30 +11,17 @@ type User = {
   userRole: string;
 };
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ adminName }: { adminName: string }) {
   const [recentUsers, setRecentUsers] = useState<User[]>([]);
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
-  const [adminName, setAdminName] = useState("");
   const [loading, setLoading] = useState(true);
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("token");
-
-        if (token) {
-          const payload = JSON.parse(atob(token.split(".")[1]));
-          setAdminName(payload.fullname || "Admin");
-        }
-
         const [lastRes, allRes] = await Promise.all([
-          fetch(`${apiUrl}/api/users/last/10`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch(`${apiUrl}/api/users`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
+          fetch("/api/users/last/10"),
+          fetch("/api/users"),
         ]);
 
         if (lastRes.ok) setRecentUsers(await lastRes.json());
@@ -50,7 +37,7 @@ export default function AdminDashboard() {
     };
 
     fetchData();
-  }, [apiUrl]);
+  }, []);
 
   const roleColors: Record<string, string> = {
     admin: "bg-indigo-50 text-indigo-700 border-indigo-100",

@@ -16,13 +16,10 @@ export default function Login() {
     setError("");
     setIsLoading(true);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-
     try {
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ email: emailInput, password: passwordInput }),
       });
 
@@ -32,11 +29,9 @@ export default function Login() {
         throw new Error(data.message || "Invalid credentials");
       }
 
-      if (data.user && data.token) {
-        document.cookie = `token=${data.token}; path=/; max-age=${10 * 60 * 60}`;
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-
+      // The session lives in the HttpOnly cookie set by this response; the token
+      // in the body is deliberately not stored anywhere scripts can read it.
+      if (data.user) {
         const roleRoutes: Record<string, string> = {
           admin: "/roles/admin",
           supervisor: "/roles/supervisor",
@@ -45,8 +40,8 @@ export default function Login() {
 
         router.push(roleRoutes[data.user.userRole] || "/");
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setIsLoading(false);
     }

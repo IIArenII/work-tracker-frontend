@@ -26,12 +26,9 @@ const statusLabel: Record<string, string> = {
   failed: "Failed",
 };
 
-export default function WorkerDashboard() {
+export default function WorkerDashboard({ workerName }: { workerName: string }) {
   const [pivotDate, setPivotDate] = useState(new Date());
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [workerName, setWorkerName] = useState("");
-  const [workerId, setWorkerId] = useState<number | null>(null);
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const getWeekDays = (date: Date) => {
     const tempDate = new Date(date);
@@ -48,29 +45,16 @@ export default function WorkerDashboard() {
   const weekDays = getWeekDays(pivotDate);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      setWorkerName(payload.fullname || "Worker");
-      setWorkerId(payload.userId);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (workerId === null) return;
     const fetchTasks = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`${apiUrl}/api/tasks/my-tasks`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch("/api/tasks/my-tasks");
         if (res.ok) setTasks(await res.json());
       } catch (err) {
         console.error(err);
       }
     };
     fetchTasks();
-  }, [workerId, apiUrl]);
+  }, []);
 
   const getTasksForDate = (date: Date) =>
     tasks.filter(

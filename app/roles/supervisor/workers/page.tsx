@@ -1,7 +1,7 @@
-"use client";
-
+import { getUserFromCookie } from "@/helperFunctions/getUserFromCookie";
 import EmployeesPage from "@/clientComponents/supervisor/EmployeePage";
 
-export default function Page() {
+export default async function Page() {
+  await getUserFromCookie(["supervisor", "admin"]);
   return <EmployeesPage />;
 }

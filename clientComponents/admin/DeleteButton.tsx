@@ -11,7 +11,7 @@ export default function DeleteButton({ userId }: Props) {
     setLoading(true);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/${userId}`, {
+      const res = await fetch(`/api/users/${userId}`, {
         method: "DELETE",
         credentials: "include",
       });

@@ -19,15 +19,11 @@ export default function EditUserPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`${apiUrl}/api/users/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await fetch(`/api/users/${encodeURIComponent(String(userId))}`);
 
         if (!response.ok) throw new Error("Failed to fetch user");
 
@@ -41,7 +37,7 @@ export default function EditUserPage() {
     };
 
     if (userId) fetchUser();
-  }, [userId, apiUrl]);
+  }, [userId]);
 
   if (loading) {
     return (

@@ -39,7 +39,6 @@ export default function TaskAssignmentPanel() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [userMap, setUserMap] = useState<UserMap>({});
   const [showForm, setShowForm] = useState(false);
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const getWeekDays = (date: Date) => {
     const tempDate = new Date(date);
@@ -57,10 +56,7 @@ export default function TaskAssignmentPanel() {
 
   const fetchTasks = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/tasks");
       if (res.ok) setTasks(await res.json());
     } catch (err) {
       console.error(err);
@@ -69,10 +65,7 @@ export default function TaskAssignmentPanel() {
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/users`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/users");
       if (res.ok) {
         const users = await res.json();
         const map: UserMap = {};
@@ -87,8 +80,10 @@ export default function TaskAssignmentPanel() {
   };
 
   useEffect(() => {
-    fetchTasks();
-    fetchUsers();
+    const load = async () => {
+      await Promise.all([fetchTasks(), fetchUsers()]);
+    };
+    load();
   }, []);
 
   const getTasksForDate = (date: Date) =>
@@ -109,12 +104,10 @@ export default function TaskAssignmentPanel() {
 
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${apiUrl}/api/tasks/create`, {
+      const response = await fetch("/api/tasks/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           workerId: targetWorker.userId,
@@ -136,7 +129,7 @@ export default function TaskAssignmentPanel() {
         const errorData = await response.json();
         alert(errorData.message || "Failed");
       }
-    } catch (error) {
+    } catch {
       alert("Server error");
     } finally {
       setLoading(false);

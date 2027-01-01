@@ -31,14 +31,10 @@ export default function WorkerTaskList() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [updating, setUpdating] = useState<number | null>(null);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const fetchMyTasks = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks/my-tasks`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/tasks/my-tasks");
       if (!res.ok) throw new Error("Failed to fetch tasks");
       const data = await res.json();
       setTasks(data);
@@ -50,18 +46,19 @@ export default function WorkerTaskList() {
   };
 
   useEffect(() => {
-    fetchMyTasks();
+    const load = async () => {
+      await fetchMyTasks();
+    };
+    load();
   }, []);
 
   const handleUpdateStatus = async (taskId: number, newStatus: Task["status"]) => {
     setUpdating(taskId);
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks/${taskId}/status`, {
+      const res = await fetch(`/api/tasks/${taskId}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status: newStatus }),
       });

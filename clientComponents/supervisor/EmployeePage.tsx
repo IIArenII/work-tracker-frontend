@@ -23,15 +23,12 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("last-task");
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const token = localStorage.getItem("token");
         const res = await fetch(
-          `${apiUrl}/api/users/employees/stats`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          "/api/users/employees/stats"
         );
         if (!res.ok) throw new Error("Failed to fetch employees");
         const data = await res.json();
@@ -43,7 +40,7 @@ export default function EmployeesPage() {
       }
     };
     fetchEmployees();
-  }, [apiUrl]);
+  }, []);
 
   const toggle = (userId: number) => {
     setExpandedId(expandedId === userId ? null : userId);

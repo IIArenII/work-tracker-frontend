@@ -8,6 +8,7 @@ export type SessionUser = {
   userId: number;
   fullname: string;
   userRole: UserRole;
+  isDemo: boolean;
 };
 
 const dashboards: Record<UserRole, string> = {
@@ -32,6 +33,7 @@ async function verifyToken(token: string): Promise<SessionUser | null> {
       userId: user.userId,
       fullname: user.fullname,
       userRole: user.userRole,
+      isDemo: user.isDemo === true,
     };
   } catch (error) {
     console.error("Session check failed:", error);

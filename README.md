@@ -34,6 +34,10 @@ API_URL=https://your-back-end.example.com   # default: http://localhost:5000
 
 `NEXT_PUBLIC_API_URL`, the former name, still works as a fallback. Never put secrets in a `NEXT_PUBLIC_` variable: those are sent to the browser.
 
+## Demo accounts
+
+The two demo logins on the login page are view-only. The back end refuses every change they try to make (`DEMO_READ_ONLY`); this app shows a note and keeps the buttons from sending the request.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

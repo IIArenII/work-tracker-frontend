@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { isDemoRefusal, useDemoMode } from "@/clientComponents/demo/DemoMode";
 import WorkerSearch, {
   Worker,
 } from "@/clientComponents/supervisor/WorkerSearch";
@@ -30,6 +31,7 @@ const statusLabel: Record<string, string> = {
 };
 
 export default function TaskAssignmentPanel() {
+  const { isDemo, showDemoNotice } = useDemoMode();
   const [pivotDate, setPivotDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [targetWorker, setTargetWorker] = useState<Worker | null>(null);
@@ -98,6 +100,7 @@ export default function TaskAssignmentPanel() {
   };
 
   const handleSendTask = async () => {
+    if (isDemo) return showDemoNotice();
     if (!selectedDate) { alert("Please select a date."); return; }
     if (!targetWorker) { alert("Please select a worker."); return; }
     if (!taskTitle.trim()) { alert("Please enter a title."); return; }
@@ -116,6 +119,8 @@ export default function TaskAssignmentPanel() {
           description: instructions,
         }),
       });
+
+      if (await isDemoRefusal(response)) return showDemoNotice();
 
       if (response.ok) {
         await fetchTasks();
@@ -147,7 +152,7 @@ export default function TaskAssignmentPanel() {
 
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => (isDemo ? showDemoNotice() : setShowForm(!showForm))}
             className={`flex-1 sm:flex-none px-6 py-3 rounded-2xl text-[13px] font-black transition-all active:scale-95 shadow-lg ${
               showForm
                 ? "bg-white text-slate-900 border border-slate-200"

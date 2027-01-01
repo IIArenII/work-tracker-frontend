@@ -24,15 +24,11 @@ export default function UserList() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`${apiUrl}/api/users`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await fetch("/api/users");
         if (!response.ok) throw new Error("Failed to fetch users");
         const data = await response.json();
         setUsers(data);
@@ -43,7 +39,7 @@ export default function UserList() {
       }
     };
     fetchUsers();
-  }, [apiUrl]);
+  }, []);
 
   const filtered = users.filter((user) => {
     const matchesSearch =

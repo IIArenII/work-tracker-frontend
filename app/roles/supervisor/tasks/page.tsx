@@ -1,7 +1,7 @@
-"use client";
-
+import { getUserFromCookie } from "@/helperFunctions/getUserFromCookie";
 import TaskList from "@/clientComponents/supervisor/TaskList";
 
-export default function TasksPage() {
+export default async function Page() {
+  await getUserFromCookie(["supervisor", "admin"]);
   return <TaskList />;
 }

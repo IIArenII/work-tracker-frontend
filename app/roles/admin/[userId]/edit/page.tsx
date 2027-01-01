@@ -1,6 +1,7 @@
-"use client";
+import { getUserFromCookie } from "@/helperFunctions/getUserFromCookie";
 import EditUserPage from "@/clientComponents/admin/EditUser";
 
-export default function Page() {
+export default async function Page() {
+  await getUserFromCookie(["admin"]);
   return <EditUserPage />;
 }

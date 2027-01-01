@@ -15,7 +15,6 @@ type UserFormProps = {
 
 export default function UserForm({ mode, initialData }: UserFormProps) {
   const router = useRouter();
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const [formData, setFormData] = useState({
     userId: initialData?.userId ? Number(initialData.userId) : 0,
@@ -34,16 +33,18 @@ export default function UserForm({ mode, initialData }: UserFormProps) {
     setMessage({ type: "", text: "" });
 
     try {
-      const token = localStorage.getItem("token");
 
       const endpoint =
         mode === "create"
-          ? `${apiUrl}/api/users/register`
-          : `${apiUrl}/api/users/${formData.userId}`;
+          ? "/api/users/register"
+          : `/api/users/${formData.userId}`;
 
       const generatedNumericId = Math.floor(Date.now() / 1000);
 
-      const payload: any =
+      const payload: Omit<typeof formData, "password"> & {
+        companyId: number;
+        password?: string;
+      } =
         mode === "create"
           ? { ...formData, userId: generatedNumericId, companyId: 1 }
           : {
@@ -62,7 +63,6 @@ export default function UserForm({ mode, initialData }: UserFormProps) {
         method: mode === "create" ? "POST" : "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });
@@ -137,6 +137,7 @@ export default function UserForm({ mode, initialData }: UserFormProps) {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required={mode === "create"}
+                minLength={8}
               />
             </div>
 

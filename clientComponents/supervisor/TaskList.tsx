@@ -32,7 +32,6 @@ export default function TaskList() {
   const [loading, setLoading] = useState(true);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [saving, setSaving] = useState(false);
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // Filters
   const [statusFilter, setStatusFilter] = useState("all");
@@ -42,10 +41,7 @@ export default function TaskList() {
 
   const fetchTasks = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/tasks");
       if (!res.ok) throw new Error("Failed to fetch tasks");
       const data = await res.json();
       setTasks(data);
@@ -57,7 +53,10 @@ export default function TaskList() {
   };
 
   useEffect(() => {
-    fetchTasks();
+    const load = async () => {
+      await fetchTasks();
+    };
+    load();
   }, []);
 
   const filtered = tasks.filter((task) => {
@@ -75,10 +74,8 @@ export default function TaskList() {
   const handleDelete = async (taskId: number) => {
     if (!confirm("Are you sure you want to delete this task?")) return;
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks/${taskId}`, { 
-        method: "DELETE", 
-        headers: { Authorization: `Bearer ${token}` } 
+      const res = await fetch(`/api/tasks/${taskId}`, {
+        method: "DELETE"
       });
       if (!res.ok) throw new Error("Failed to delete task");
       setTasks((prev) => prev.filter((t) => t.taskId !== taskId));
@@ -92,12 +89,10 @@ export default function TaskList() {
     if (!editingTask) return;
     setSaving(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${apiUrl}/api/tasks/${editingTask.taskId}`, {
+      const res = await fetch(`/api/tasks/${editingTask.taskId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           title: editingTask.title,

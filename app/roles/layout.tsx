@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const navConfig: Record<string, { label: string; href: string }[]> = {
   admin: [
@@ -45,21 +45,21 @@ export default function RolesLayout({
     worker: "Worker",
   };
 
+  // Older versions kept the token and the user in localStorage.
+  useEffect(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  }, []);
+
   const handleLogout = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-      await fetch(`${apiUrl}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      // The session cookie is HttpOnly, so only the server can clear it.
+      const res = await fetch("/auth/logout", { method: "POST" });
+      if (!res.ok) throw new Error("Logout failed");
+      router.push("/");
     } catch (err) {
       console.error("Logout error:", err);
-    } finally {
-      localStorage.removeItem("token");
-      document.cookie = "token=; path=/; max-age=0";
-      router.push("/");
+      alert("Could not log out. Please try again.");
     }
   };
 
